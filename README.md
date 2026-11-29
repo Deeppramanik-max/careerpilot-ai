@@ -10,6 +10,13 @@
 
 An intelligent, full-stack career development platform built for college students, computer science undergraduates, and tech beginners. CareerPilot AI transforms career indecision into structured execution by diagnosing student skills, recommending targeted career trajectories, identifying exact skill gaps, generating 5-phase personalized learning roadmaps, and providing hands-on project blueprints with resume-ready bullet points.
 
+## 🎥 Live Project Demo
+
+**Watch the CareerPilot AI walkthrough:**
+
+[▶ Watch CareerPilot AI Demo on YouTube](https://youtu.be/v0Ss9Vs8Ofg)
+
+The video demonstrates the platform's dashboard, personalized career recommendations, skill gap analysis, learning roadmap, project blueprints, and AI career mentor.
 ---
 
 ## 1. Problem Statement
