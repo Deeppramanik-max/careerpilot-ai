@@ -14,7 +14,7 @@ An intelligent, full-stack career development platform built for college student
 
 **Watch the CareerPilot AI walkthrough:**
 
-[▶ Watch CareerPilot AI Demo on YouTube](https://youtu.be/v0Ss9Vs8Ofg)
+[Watch CareerPilot AI Demo](https://youtu.be/v0Ss9Vs8Ofg)
 
 The video demonstrates the platform's dashboard, personalized career recommendations, skill gap analysis, learning roadmap, project blueprints, and AI career mentor.
 ---
@@ -272,3 +272,6 @@ Developed with passion by **Deep Pramanik** for the AI-Powered Career Developmen
 
 - **GitHub Repository**: [https://github.com/Deeppramanik-max/careerpilot-ai](https://github.com/Deeppramanik-max/careerpilot-ai)
 - **Tagline**: *"From Career Confusion to Career Clarity."*
+
+
+[def]: https://youtu.be/v0Ss9Vs8Ofg
