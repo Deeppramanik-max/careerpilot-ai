@@ -35,23 +35,25 @@ export function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-navy-900 text-slateText-primary flex flex-col font-sans selection:bg-brand-blue/30 selection:text-white">
-      {/* Top Navbar */}
-      <Navbar
-        onToggleMobileMenu={() => setIsMobileMenuOpen(prev => !prev)}
-        isMobileMenuOpen={isMobileMenuOpen}
-      />
+    <div className="min-h-screen bg-[#0A0D14] text-slate-100 flex flex-col font-sans selection:bg-blue-600/30 selection:text-white">
+      {/* Top Header Navbar */}
+      <div className="md:pl-64 transition-all duration-300">
+        <Navbar
+          onToggleMobileMenu={() => setIsMobileMenuOpen(prev => !prev)}
+          isMobileMenuOpen={isMobileMenuOpen}
+        />
+      </div>
 
       <div className="flex-1 flex">
-        {/* Persistent Collapsible Sidebar */}
+        {/* Left Modules Sidebar */}
         <Sidebar
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
 
-        {/* Main Content Pane */}
+        {/* Main Central Content Area */}
         <main className="flex-1 md:pl-64 transition-all duration-300">
-          <div className="min-h-[calc(100vh-4rem)] p-4 sm:p-6 lg:p-8">
+          <div className="p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
             {renderActiveView()}
           </div>
         </main>

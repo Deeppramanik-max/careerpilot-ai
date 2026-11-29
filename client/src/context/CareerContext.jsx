@@ -222,17 +222,53 @@ export function CareerProvider({ children }) {
       timestamp: new Date().toISOString(),
     };
 
-    setChatMessages(prev => [...prev, userMsg]);
+    const updatedHistory = [...chatMessages, userMsg];
+    setChatMessages(updatedHistory);
     setLoading(prev => ({ ...prev, chat: true }));
 
     try {
-      const activeContextProfile = {
-        ...profile,
-        targetCareerTitle: selectedCareer?.title || 'Software Development',
-        readinessScore: getProgressMetrics().readinessScore,
+      const metrics = getProgressMetrics();
+      const activeContext = {
+        student: {
+          name: profile?.name || '',
+          education: profile?.education || '',
+          degree: profile?.degree || '',
+          year: profile?.year || '',
+          college: profile?.college || '',
+          careerGoal: profile?.careerGoal || '',
+          companyType: profile?.companyType || '',
+          learningStyle: profile?.learningStyle || '',
+          weeklyHours: profile?.weeklyHours || 15,
+          timeline: profile?.timeline || '',
+          completedProjects: profile?.completedProjects || '',
+        },
+        selectedCareer: selectedCareer ? {
+          id: selectedCareer.id,
+          title: selectedCareer.title,
+          description: selectedCareer.description,
+          suitabilityScore: selectedCareer.suitabilityScore,
+          avgSalary: selectedCareer.avgSalary,
+          marketOutlook: selectedCareer.marketOutlook,
+        } : null,
+        skills: profile?.skills || [],
+        skillGap: skillGap ? {
+          readinessScore: skillGap.readinessScore,
+          strengths: skillGap.strengths || [],
+          improve: skillGap.improve || [],
+          missing: skillGap.missing || [],
+          skillDetails: skillGap.skillDetails || [],
+          summary: skillGap.summary || {},
+        } : null,
+        roadmap: roadmap ? {
+          weeklyHours: roadmap.weeklyHours,
+          phases: roadmap.phases || [],
+        } : null,
+        completedMilestones: completedMilestones || [],
+        projects: projects || [],
+        metrics: metrics,
       };
 
-      const res = await api.chatWithMentor(text, chatMessages, activeContextProfile);
+      const res = await api.chatWithMentor(text, updatedHistory, activeContext);
 
       const botMsg = {
         id: `bot-${Date.now()}`,
@@ -250,12 +286,17 @@ export function CareerProvider({ children }) {
         sender: 'bot',
         content: 'I encountered an issue connecting to the AI service. Please make sure the backend server is running, or try again in a moment.',
         timestamp: new Date().toISOString(),
+        providerInfo: {
+          isLiveAI: false,
+          fallbackUsed: true,
+          error: err.message,
+        }
       };
       setChatMessages(prev => [...prev, errMsg]);
     } finally {
       setLoading(prev => ({ ...prev, chat: false }));
     }
-  }, [profile, selectedCareer, chatMessages, getProgressMetrics]);
+  }, [profile, selectedCareer, chatMessages, skillGap, roadmap, completedMilestones, projects, getProgressMetrics]);
 
   /**
    * Reset all data for a clean fresh start or demo testing

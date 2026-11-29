@@ -68,7 +68,7 @@ Return a JSON object with this exact structure:
       // Deterministic explainable recommendation engine
       const scoredCareers = Object.values(CAREER_BENCHMARKS).map(career => {
         const match = analyzeSkillMatch(profile.skills || [], career.requiredSkills);
-        
+
         // Add interest bonus
         let interestBonus = 0;
         const interestList = (profile.interests || []).map(i => i.toLowerCase());
@@ -224,14 +224,28 @@ Return a JSON object with this exact structure:
    */
   async chatWithMentor(req, res) {
     try {
-      const { message, messages = [], profile = {} } = req.body;
+      const { message, messages = [], profile = {}, context = {} } = req.body;
 
       const conversationHistory = [...messages];
       if (conversationHistory.length === 0 || conversationHistory[conversationHistory.length - 1]?.content !== message) {
         conversationHistory.push({ sender: 'user', content: message });
       }
 
-      const result = await aiService.generateChatResponse(conversationHistory, profile);
+      // Merge context and profile so full student state is available
+      const activeContext = {
+        ...profile,
+        ...context,
+        student: context.student || profile.student || profile,
+        selectedCareer: context.selectedCareer || profile.selectedCareer,
+        skills: context.skills || profile.skills,
+        skillGap: context.skillGap || profile.skillGap,
+        roadmap: context.roadmap || profile.roadmap,
+        completedMilestones: context.completedMilestones || profile.completedMilestones,
+        projects: context.projects || profile.projects,
+        metrics: context.metrics || profile.metrics,
+      };
+
+      const result = await aiService.generateChatResponse(conversationHistory, activeContext);
 
       return res.status(200).json({
         success: true,

@@ -61,10 +61,10 @@ export const api = {
     });
   },
 
-  async chatWithMentor(message, messages, profile) {
+  async chatWithMentor(message, messages, context) {
     return request('/career/chat', {
       method: 'POST',
-      body: JSON.stringify({ message, messages, profile }),
+      body: JSON.stringify({ message, messages, context, profile: context }),
     });
   },
 };

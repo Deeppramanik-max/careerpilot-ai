@@ -1,332 +1,504 @@
 import React from 'react';
-import { 
-  Sparkles, 
-  Target, 
-  CheckCircle2, 
-  Clock, 
-  ArrowRight, 
-  TrendingUp, 
-  Award, 
-  BookOpen, 
-  FolderGit2, 
-  Compass, 
+import {
+  Sparkles,
+  Target,
+  Clock,
+  TrendingUp,
+  Bot,
+  FolderGit2,
+  Layers,
+  CheckCircle2,
+  ArrowRight,
+  Award,
+  Video,
+  FileCheck2,
+  ChevronRight,
+  RefreshCw,
+  Compass,
+  Star,
   Zap,
-  BarChart3,
-  Bot
+  Gem
 } from 'lucide-react';
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  Tooltip, 
-  CartesianGrid 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Tooltip
 } from 'recharts';
 import { useCareer } from '../../context/CareerContext';
 
 export function OverviewDashboard() {
-  const { 
-    profile, 
-    selectedCareer, 
-    skillGap, 
-    roadmap, 
-    completedMilestones, 
-    getProgressMetrics, 
+  const {
+    profile,
+    selectedCareer,
+    skillGap,
+    roadmap,
+    completedMilestones,
+    getProgressMetrics,
     setActiveView,
     hasOnboarded,
     loadSampleProfile,
     loading
   } = useCareer();
 
-  if (!hasOnboarded) {
-    return (
-      <div className="max-w-4xl mx-auto py-16 px-4 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-brand-blue/15 border border-brand-blue/30 flex items-center justify-center mx-auto mb-4 text-brand-blue shadow-glow-blue">
-          <Compass className="w-8 h-8" />
-        </div>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight">
-          Welcome to CareerPilot AI
-        </h1>
-        <p className="mt-2 text-sm text-slateText-secondary max-w-md mx-auto">
-          From Career Confusion to Career Clarity. Begin your student onboarding to discover optimal tech career tracks and tailored learning roadmaps.
-        </p>
-        <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            onClick={() => setActiveView('onboarding')}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-sm bg-brand-blue hover:bg-blue-600 text-white shadow-glow-blue transition-all"
-          >
-            Start Student Onboarding
-          </button>
-          <button
-            onClick={loadSampleProfile}
-            disabled={loading.recommendations}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-semibold text-sm bg-navy-800 hover:bg-navy-750 text-slateText-primary border border-navy-700 transition-colors"
-          >
-            Load Demo Profile (Instant Preview)
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   const metrics = getProgressMetrics();
+  const studentName = profile?.name ? profile.name.split(' ')[0] : 'Student';
+  const targetCareerTitle = selectedCareer?.title || 'Frontend Developer';
 
-  // Find next upcoming milestone
-  let nextMilestone = null;
-  if (roadmap && roadmap.phases) {
-    for (const phase of roadmap.phases) {
-      for (const m of (phase.milestones || [])) {
-        if (!completedMilestones.includes(m.id)) {
-          nextMilestone = { ...m, phaseTitle: phase.title };
-          break;
-        }
-      }
-      if (nextMilestone) break;
-    }
-  }
-
-  // Simulated cumulative learning hours curve based on milestone velocity
-  const progressTrendData = [
-    { name: 'Start', hours: 0, readiness: skillGap?.readinessScore || 40 },
-    { name: 'Phase 1', hours: Math.min(metrics.totalLearningHoursLogged, 15), readiness: Math.min(metrics.readinessScore, 55) },
-    { name: 'Phase 2', hours: Math.min(metrics.totalLearningHoursLogged, 35), readiness: Math.min(metrics.readinessScore, 70) },
-    { name: 'Current', hours: metrics.totalLearningHoursLogged, readiness: metrics.readinessScore },
+  // Radar data matching Image 1's Micromodules radar
+  const radarData = [
+    { subject: 'Versioning / Git', student: 75, target: 85 },
+    { subject: 'Architecture', student: 60, target: 90 },
+    { subject: 'State Mgmt', student: 70, target: 80 },
+    { subject: 'Sprint Pace', student: 85, target: 85 },
+    { subject: 'API & Async', student: 65, target: 90 },
+    { subject: 'Time Control', student: 80, target: 80 },
+    { subject: 'Testing', student: 50, target: 75 },
+    { subject: 'UI / UX Polish', student: 90, target: 90 },
   ];
 
+  // Sparkline data for Portfolio Builder (Green wave)
+  const greenSparkline = [
+    { v: 10 }, { v: 18 }, { v: 14 }, { v: 22 }, { v: 12 }, { v: 28 },
+    { v: 35 }, { v: 24 }, { v: 40 }, { v: 30 }, { v: 38 }, { v: 42 }
+  ];
+
+  // Sparkline data for Average Daily Duration (Blue wave)
+  const blueSparkline = [
+    { v: 15 }, { v: 22 }, { v: 18 }, { v: 30 }, { v: 25 }, { v: 38 },
+    { v: 32 }, { v: 45 }, { v: 36 }, { v: 48 }, { v: 40 }, { v: 50 }
+  ];
+
+  // SVG Gauge calculations (semi-circle arc)
+  const score = metrics.readinessScore || 72;
+  // Needle angle from -90 to +90 degrees
+  const needleAngle = -90 + (score / 100) * 180;
+
   return (
-    <div className="max-w-6xl mx-auto py-6 px-4 sm:px-6 space-y-6">
-      
-      {/* Welcome Banner */}
-      <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-navy-850 via-navy-800 to-navy-850 border border-navy-700/80 shadow-card">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-brand-blue/15 text-brand-blue border border-brand-blue/30 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Career Flight Console</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Welcome back, {profile.name || 'Student'}!
-            </h1>
-            <p className="text-xs sm:text-sm text-slateText-secondary max-w-xl">
-              Target Track: <strong className="text-white">{selectedCareer?.title || 'Tech Career'}</strong>. You are currently at <strong className="text-brand-cyan">{metrics.readinessScore}%</strong> readiness for entry-level opportunities.
-            </p>
-          </div>
+    <div className="max-w-7xl mx-auto space-y-6 pb-12 animate-fadeIn">
 
-          {/* Readiness Score Big Widget */}
-          <div className="flex items-center space-x-4 bg-navy-900/90 p-4 rounded-2xl border border-navy-700/80 shadow-sm shrink-0">
-            <div className="relative flex items-center justify-center w-16 h-16">
-              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                <path
-                  className="text-navy-950"
-                  strokeWidth="3.5"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-                <path
-                  className="text-brand-cyan"
-                  strokeDasharray={`${metrics.readinessScore}, 100`}
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  stroke="currentColor"
-                  fill="none"
-                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                />
-              </svg>
-              <span className="absolute text-base font-extrabold font-mono text-white">
-                {metrics.readinessScore}%
-              </span>
-            </div>
-            <div>
-              <span className="text-xs font-bold text-white uppercase tracking-wider block">
-                Career Readiness
-              </span>
-              <span className="text-[11px] text-slateText-muted">
-                {metrics.completedMilestonesCount} of {metrics.totalMilestones} Milestones done
-              </span>
-            </div>
-          </div>
-        </div>
+      {/* Top Banner Tagline Matching Image 1 */}
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-blue-400 bg-clip-text text-transparent">
+          CareerPilot — An interactive universe of learning tracks, mentoring, and evolution.
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-400 mt-1 font-medium">
+          Unlock a connected realm of learning, progress, and future-ready intelligence.
+        </p>
       </div>
 
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        <div className="glass-panel p-4 rounded-2xl border border-navy-700/80">
-          <div className="flex items-center justify-between text-xs text-slateText-secondary mb-1">
-            <span>Roadmap Progress</span>
-            <Target className="w-4 h-4 text-brand-blue" />
-          </div>
-          <div className="text-2xl font-extrabold font-mono text-white">
-            {metrics.roadmapPercentage}%
-          </div>
-          <div className="w-full h-1.5 rounded-full bg-navy-950 mt-2 overflow-hidden">
-            <div 
-              className="h-full bg-brand-blue rounded-full" 
-              style={{ width: `${metrics.roadmapPercentage}%` }} 
-            />
-          </div>
-        </div>
-
-        <div className="glass-panel p-4 rounded-2xl border border-navy-700/80">
-          <div className="flex items-center justify-between text-xs text-slateText-secondary mb-1">
-            <span>Verified Strengths</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-2xl font-extrabold font-mono text-emerald-400">
-            {metrics.strengthsCount}
-          </div>
-          <span className="text-[11px] text-slateText-muted mt-1 block">
-            Skills meeting role standard
-          </span>
-        </div>
-
-        <div className="glass-panel p-4 rounded-2xl border border-navy-700/80">
-          <div className="flex items-center justify-between text-xs text-slateText-secondary mb-1">
-            <span>Skills Remaining</span>
-            <TrendingUp className="w-4 h-4 text-amber-300" />
-          </div>
-          <div className="text-2xl font-extrabold font-mono text-amber-300">
-            {metrics.skillsRemaining}
-          </div>
-          <span className="text-[11px] text-slateText-muted mt-1 block">
-            Targeted in active roadmap
-          </span>
-        </div>
-
-        <div className="glass-panel p-4 rounded-2xl border border-navy-700/80">
-          <div className="flex items-center justify-between text-xs text-slateText-secondary mb-1">
-            <span>Logged Hours</span>
-            <Clock className="w-4 h-4 text-brand-violet" />
-          </div>
-          <div className="text-2xl font-extrabold font-mono text-brand-violet">
-            {metrics.totalLearningHoursLogged} hrs
-          </div>
-          <span className="text-[11px] text-slateText-muted mt-1 block">
-            At {metrics.weeklyHours} hrs/wk planned pace
-          </span>
-        </div>
-
-      </div>
-
-      {/* Main Grid: Recommended Next Action + Readiness Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        {/* Next Action & Upcoming Milestone (1 col) */}
-        <div className="space-y-4">
-          
-          {/* Action Card */}
-          <div className="glass-panel p-5 rounded-2xl border border-brand-blue/30 shadow-glow-blue space-y-3">
-            <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-brand-blue">
-              <Zap className="w-4 h-4" />
-              <span>Recommended Next Action</span>
-            </div>
-
-            {nextMilestone ? (
-              <div className="space-y-2">
-                <span className="text-[10px] text-slateText-muted uppercase tracking-wider block">
-                  {nextMilestone.phaseTitle}
-                </span>
-                <h3 className="text-base font-bold text-white">
-                  {nextMilestone.title}
-                </h3>
-                <p className="text-xs text-slateText-secondary">
-                  Complete this milestone in your roadmap to increase your Career Readiness score.
-                </p>
-                <button
-                  onClick={() => setActiveView('roadmap')}
-                  className="w-full mt-2 py-2 px-3 rounded-xl text-xs font-bold text-white bg-brand-blue hover:bg-blue-600 flex items-center justify-center space-x-1.5 transition-colors"
-                >
-                  <span>Go to Milestone</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <div className="text-xs text-slateText-secondary">
-                🎉 Incredible work! You have completed all milestones for this career track.
-              </div>
-            )}
-          </div>
-
-          {/* Quick PilotBot Assistant Promo */}
-          <div className="glass-panel p-5 rounded-2xl border border-navy-700/80 space-y-3">
-            <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-brand-violet">
-              <Bot className="w-4 h-4" />
-              <span>AI Career Mentor (PilotBot)</span>
-            </div>
-            <p className="text-xs text-slateText-secondary">
-              Have doubts about interview questions, resume bullets, or choosing frameworks? PilotBot is grounded on your active track.
-            </p>
+      {/* Career Path Strip Matching Image 2 */}
+      <div className="p-4 rounded-2xl bg-[#111622] border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex-1">
+          <div className="flex items-center justify-between text-xs font-bold text-white mb-2">
+            <span className="text-slate-400 uppercase tracking-wider text-[11px]">Career Path</span>
             <button
-              onClick={() => setActiveView('mentor')}
-              className="w-full py-2 px-3 rounded-xl text-xs font-bold text-white bg-navy-800 hover:bg-navy-750 border border-navy-700 flex items-center justify-center space-x-1.5 transition-colors"
+              onClick={() => setActiveView('careers')}
+              className="text-xs text-blue-400 hover:text-blue-300 transition-colors font-medium"
             >
-              <span>Ask PilotBot</span>
-              <ArrowRight className="w-3.5 h-3.5 text-brand-violet" />
+              Change Track →
             </button>
           </div>
 
-        </div>
+          <div className="flex items-center space-x-2">
+            <span className="text-xs font-semibold text-slate-300 shrink-0">
+              Current: <strong className="text-white">{profile?.year || 'Junior Student'}</strong>
+            </span>
 
-        {/* Readiness & Hours Progress Trend Chart (2 cols) */}
-        <div className="lg:col-span-2 glass-panel p-6 rounded-2xl border border-navy-700/80 flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-brand-cyan" />
-                Career Preparation Trajectory
-              </h2>
-              <p className="text-xs text-slateText-secondary">
-                Tracking career readiness expansion as milestones are checked off.
-              </p>
+            {/* Segmented Progress Line */}
+            <div className="flex-1 flex items-center space-x-1.5 px-2">
+              {[1, 2, 3, 4, 5, 6, 7].map((seg) => {
+                const filled = seg <= Math.ceil((score / 100) * 7);
+                return (
+                  <div
+                    key={seg}
+                    className={`h-1.5 flex-1 rounded-full transition-all ${
+                      filled
+                        ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                        : 'bg-white/[0.08]'
+                    }`}
+                  />
+                );
+              })}
             </div>
-            <span className="text-xs font-mono font-bold text-brand-cyan px-2.5 py-1 rounded-lg bg-brand-cyan/10 border border-brand-cyan/30">
-              Active Velocity
+
+            <span className="text-xs font-semibold text-slate-300 shrink-0">
+              To be: <strong className="text-cyan-300">{targetCareerTitle}</strong>
             </span>
           </div>
+        </div>
+      </div>
 
-          <div className="h-64 w-full">
+      {/* Main 6-Card Dashboard Grid Matching Image 1 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+        {/* CARD 1: Readiness Gauge Meter (styled like BMI in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Career Readiness</span>
+            <span className="text-emerald-400 font-mono">Live KPI</span>
+          </div>
+
+          <div className="relative flex flex-col items-center justify-center my-auto py-2">
+            <svg viewBox="0 0 200 120" className="w-56 h-36">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#3B82F6" />
+                  <stop offset="35%" stopColor="#10B981" />
+                  <stop offset="70%" stopColor="#F59E0B" />
+                  <stop offset="100%" stopColor="#EF4444" />
+                </linearGradient>
+              </defs>
+              {/* Background Arc */}
+              <path
+                d="M 25 105 A 75 75 0 0 1 175 105"
+                fill="none"
+                stroke="#1B2234"
+                strokeWidth="14"
+                strokeLinecap="round"
+              />
+              {/* Colored Gauge Arc */}
+              <path
+                d="M 25 105 A 75 75 0 0 1 175 105"
+                fill="none"
+                stroke="url(#gaugeGrad)"
+                strokeWidth="14"
+                strokeLinecap="round"
+                strokeDasharray="235"
+                strokeDashoffset="0"
+              />
+              {/* Needle Indicator */}
+              <g transform={`rotate(${needleAngle}, 100, 105)`}>
+                <line x1="100" y1="105" x2="35" y2="105" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="100" cy="105" r="6" fill="#0A0D14" stroke="#FFFFFF" strokeWidth="2.5" />
+              </g>
+            </svg>
+
+            <div className="text-center -mt-6">
+              <span className="text-3xl font-extrabold text-white font-mono tracking-tight block">
+                {score}%
+              </span>
+              <span className="text-xs font-semibold text-emerald-400">
+                {score >= 70 ? 'Optimal Readiness' : 'On Track'}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+            <span>Target: 100% Industry Ready</span>
+            <button onClick={() => setActiveView('skills')} className="text-blue-400 hover:underline">
+              Inspect gaps →
+            </button>
+          </div>
+        </div>
+
+        {/* CARD 2: Portfolio Builder (styled like Portfolio Builder in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Portfolio Builder</span>
+            <span className="text-slate-500">• • •</span>
+          </div>
+
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight block">
+              {metrics.totalLearningHoursLogged || 11} hr 12 min
+            </span>
+            <span className="text-xs text-slate-400">Dedicated Project Execution</span>
+          </div>
+
+          {/* Glowing Green Area Chart */}
+          <div className="h-28 w-full -mb-3">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={progressTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={greenSparkline} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="readinessGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                  <linearGradient id="greenWave" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10B981" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#10B981" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1E2F4C" opacity={0.4} />
-                <XAxis dataKey="name" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} domain={[0, 100]} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#0D1527', 
-                    borderColor: '#1E2F4C', 
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                    color: '#F8FAFC'
-                  }}
-                  formatter={(val) => [`${val}%`, 'Readiness']}
-                />
-                <Area 
-                  type="monotone" 
-                  dataKey="readiness" 
-                  stroke="#3B82F6" 
+                <Area
+                  type="monotone"
+                  dataKey="v"
+                  stroke="#10B981"
                   strokeWidth={2.5}
-                  fillOpacity={1} 
-                  fill="url(#readinessGrad)" 
+                  fill="url(#greenWave)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-navy-700/60 flex items-center justify-between text-xs text-slateText-muted">
-            <span>Baseline: {skillGap?.readinessScore || 40}%</span>
-            <span>Current: {metrics.readinessScore}%</span>
-            <span>Target: 100% Industry Ready</span>
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+            <span>3 Project Blueprints Available</span>
+            <button onClick={() => setActiveView('projects')} className="text-emerald-400 hover:underline font-medium">
+              View briefs →
+            </button>
           </div>
         </div>
 
+        {/* CARD 3: Today's Sparks (styled like Today's Sparks in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Today's Sparks</span>
+            <span className="text-slate-500">• • •</span>
+          </div>
+
+          <div>
+            <span className="text-[11px] text-slate-400">Active Learning Track</span>
+            <h3 className="text-lg font-bold text-white tracking-tight">{targetCareerTitle}</h3>
+
+            <div className="flex items-center justify-between text-xs font-semibold mt-2 mb-1.5">
+              <span className="text-slate-300">Milestone Velocity: <strong className="text-cyan-300">{metrics.roadmapPercentage}%</strong></span>
+              <span className="text-slate-400 font-mono">{metrics.completedMilestonesCount} done</span>
+            </div>
+
+            {/* Segmented Color Bar Matching Image 1 */}
+            <div className="w-full h-3 rounded-full overflow-hidden flex bg-[#161D2E] border border-white/[0.06] p-0.5 space-x-1">
+              <div className="bg-[#1E40AF] h-full rounded-l-full" style={{ width: '38%' }} />
+              <div className="bg-[#2563EB] h-full" style={{ width: '18%' }} />
+              <div className="bg-[#06B6D4] h-full" style={{ width: '18%' }} />
+              <div className="bg-[#10B981] h-full rounded-r-full" style={{ width: '26%' }} />
+            </div>
+
+            {/* Breakdown Legend */}
+            <div className="grid grid-cols-2 gap-x-2 gap-y-1 mt-3 text-[11px] text-slate-400 font-medium">
+              <div className="flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded bg-[#1E40AF]" />
+                <span>Foundations</span>
+                <span className="ml-auto font-mono text-slate-500">38%</span>
+              </div>
+              <div className="flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded bg-[#2563EB]" />
+                <span>Core JS/React</span>
+                <span className="ml-auto font-mono text-slate-500">18%</span>
+              </div>
+              <div className="flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded bg-[#06B6D4]" />
+                <span>API & State</span>
+                <span className="ml-auto font-mono text-slate-500">18%</span>
+              </div>
+              <div className="flex items-center space-x-1.5">
+                <span className="w-2 h-2 rounded bg-[#10B981]" />
+                <span>Projects</span>
+                <span className="ml-auto font-mono text-slate-500">26%</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400 mt-2">
+            <span>Updated with live roadmap</span>
+            <button onClick={() => setActiveView('roadmap')} className="text-cyan-400 hover:underline">
+              Open roadmap →
+            </button>
+          </div>
+        </div>
+
+        {/* CARD 4: Roadmap 3 Progress Rings (styled like Roadmap in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Roadmap</span>
+            <div className="flex items-center space-x-1.5">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-white/[0.06] text-slate-300">Phase 1</span>
+              <RefreshCw className="w-3.5 h-3.5 text-slate-500 cursor-pointer" />
+            </div>
+          </div>
+
+          {/* 3 Rings: Silver, Diamond, Gold */}
+          <div className="grid grid-cols-3 gap-2 py-4 text-center my-auto">
+            {/* Ring 1: Silver */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)] bg-[#121826]">
+                <Star className="w-5 h-5 text-blue-400 fill-blue-400" />
+              </div>
+              <span className="text-xs font-bold text-white mt-2 block">Silver</span>
+              <span className="text-[10px] text-slate-500 font-mono">30 Day</span>
+            </div>
+
+            {/* Ring 2: Diamond */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-fuchsia-500 shadow-[0_0_15px_rgba(217,70,239,0.3)] bg-[#121826]">
+                <Gem className="w-5 h-5 text-fuchsia-400" />
+              </div>
+              <span className="text-xs font-bold text-white mt-2 block">Diamond</span>
+              <span className="text-[10px] text-slate-500 font-mono">60 Day</span>
+            </div>
+
+            {/* Ring 3: Gold */}
+            <div className="flex flex-col items-center">
+              <div className="relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.3)] bg-[#121826]">
+                <Award className="w-5 h-5 text-amber-400" />
+              </div>
+              <span className="text-xs font-bold text-white mt-2 block">Gold</span>
+              <span className="text-[10px] text-slate-500 font-mono">90 Day</span>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+            <span>{metrics.completedMilestonesCount} milestones verified</span>
+            <button onClick={() => setActiveView('roadmap')} className="text-blue-400 hover:underline">
+              Track journey →
+            </button>
+          </div>
+        </div>
+
+        {/* CARD 5: Average Daily Duration (styled like Average Daily Duration in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+            <span>Average Daily Duration</span>
+            <span className="text-slate-500">• • •</span>
+          </div>
+
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono tracking-tight block">
+              2 hr 12 min
+            </span>
+            <span className="text-xs text-slate-400">Consistent Learning Velocity</span>
+          </div>
+
+          {/* Glowing Blue Area Chart */}
+          <div className="h-28 w-full -mb-3">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={blueSparkline} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="blueWave" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#3B82F6" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#3B82F6" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <Area
+                  type="monotone"
+                  dataKey="v"
+                  stroke="#3B82F6"
+                  strokeWidth={2.5}
+                  fill="url(#blueWave)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+            <span>Calibrated at {metrics.weeklyHours} hrs/wk</span>
+            <span className="text-cyan-400">Optimal Pace</span>
+          </div>
+        </div>
+
+        {/* CARD 6: Micromodules Skill Matrix Radar (styled like Micromodules in Image 1) */}
+        <div className="p-5 rounded-3xl bg-[#111622] border border-white/[0.08] flex flex-col justify-between shadow-card relative overflow-hidden">
+          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">
+            <span>Micromodules & Skill Matrix</span>
+            <span className="text-slate-500">• • •</span>
+          </div>
+
+          <div className="h-56 w-full -my-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart cx="50%" cy="50%" outerRadius="68%" data={radarData}>
+                <PolarGrid stroke="#1E2738" strokeDasharray="2 2" />
+                <PolarAngleAxis dataKey="subject" stroke="#64748B" fontSize={9} tickLine={false} />
+                <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#334155" fontSize={8} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0D1527',
+                    borderColor: '#1E2F4C',
+                    borderRadius: '12px',
+                    fontSize: '11px',
+                    color: '#F8FAFC'
+                  }}
+                />
+                <Radar name="Target" dataKey="target" stroke="#10B981" fill="#10B981" fillOpacity={0.3} />
+                <Radar name="Student" dataKey="student" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.4} />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+
+          <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-slate-400">
+            <div className="flex items-center space-x-3">
+              <span className="flex items-center gap-1 text-blue-400">
+                <span className="w-2 h-2 rounded-full bg-blue-500" /> Student
+              </span>
+              <span className="flex items-center gap-1 text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" /> Target
+              </span>
+            </div>
+            <button onClick={() => setActiveView('skills')} className="text-slate-300 hover:text-white">
+              Details →
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Bottom Row: CERE-CORE AI Suite Matching Image 1 */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            Pilot-Core Intelligent Suite
+          </h2>
+          <span className="text-xs text-blue-400 font-semibold cursor-pointer" onClick={() => setActiveView('mentor')}>
+            AI Tutor ▾
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+          {/* Tool 1: AI TutorBot */}
+          <div
+            onClick={() => setActiveView('mentor')}
+            className="p-4 rounded-2xl bg-[#111622] hover:bg-[#151C2C] border border-white/[0.08] hover:border-blue-500/40 cursor-pointer transition-all flex items-start space-x-3 group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 group-hover:scale-105 transition-transform">
+              <Bot className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                AI TutorBot (PilotBot)
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                Conversational career mentoring + personalized roadmap guidance.
+              </p>
+            </div>
+          </div>
+
+          {/* Tool 2: MockView AI */}
+          <div
+            onClick={() => setActiveView('mentor')}
+            className="p-4 rounded-2xl bg-[#111622] hover:bg-[#151C2C] border border-white/[0.08] hover:border-cyan-500/40 cursor-pointer transition-all flex items-start space-x-3 group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0 group-hover:scale-105 transition-transform">
+              <Video className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
+                MockView AI
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                Simulated technical interviews with real-time feedback & scoring.
+              </p>
+            </div>
+          </div>
+
+          {/* Tool 3: ProjectForge / CertifyNow */}
+          <div
+            onClick={() => setActiveView('projects')}
+            className="p-4 rounded-2xl bg-[#111622] hover:bg-[#151C2C] border border-white/[0.08] hover:border-blue-500/40 cursor-pointer transition-all flex items-start space-x-3 group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
+              <FileCheck2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-white group-hover:text-blue-300 transition-colors">
+                ProjectForge & Certify
+              </h3>
+              <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                Track readiness milestones and resume-ready deliverables.
+              </p>
+            </div>
+          </div>
+
+        </div>
       </div>
 
     </div>
