@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#0D1527"/>
+  <rect width="48" height="48" rx="12" stroke="#3B82F6" stroke-opacity="0.3" stroke-width="1.5"/>
+  <circle cx="24" cy="24" r="16" stroke="#1E2F4C" stroke-width="2"/>
+  <path d="M24 10L27.5 20.5L38 24L27.5 27.5L24 38L20.5 27.5L10 24L20.5 20.5L24 10Z" fill="url(#pilot_grad)"/>
+  <circle cx="24" cy="24" r="3" fill="#080C14"/>
+  <circle cx="24" cy="24" r="1.5" fill="#06B6D4"/>
+  <defs>
+    <linearGradient id="pilot_grad" x1="10" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="0.5" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+</svg>
